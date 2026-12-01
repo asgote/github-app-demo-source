@@ -1,0 +1,31 @@
+name: Read Another Repository
+
+on:
+  workflow_dispatch:
+
+jobs:
+  read-config:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Checkout Target Repository
+        uses: actions/checkout@v4
+        with:
+          repository: asgote/github-app-demo-target
+          token: ${{ steps.app-token.outputs.token }}
+          path: target-repo
+
+      - name: Display Config
+        run: |
+          echo "Displaying file from target repository"
+          cat target-repo/config.json
